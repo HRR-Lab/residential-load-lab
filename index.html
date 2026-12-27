@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six-storey load explorer | HRR Lab</title><style>
+*{box-sizing:border-box}body{background:#08151d;color:#eff8fc;font:17px/1.6 system-ui,sans-serif;margin:auto;max-width:920px;padding:4vw 5vw 50px}
+nav,form{display:flex;align-items:center;gap:15px;flex-wrap:wrap}nav{justify-content:space-between}a,output{color:#62efce}h1{font-size:clamp(36px,6vw,60px);letter-spacing:-.05em;line-height:1.1;margin:52px 0 12px}p{color:#bdd0db;max-width:70ch}
+section{border:1px solid #345061;background:#0d222e;border-radius:16px;padding:clamp(16px,3vw,36px);margin-top:32px}button,select{background:#142e3c;color:white;font:inherit;border:1px solid #688399;padding:7px 14px;border-radius:6px;cursor:pointer}#step{background:#62efce;color:#061c20}select:disabled{opacity:.5}input{display:block;accent-color:#62efce;width:100%}svg{width:100%;margin:24px 0 8px;display:block}text{font:22px monospace;fill:#deebf2}#result{font-weight:600;display:block}footer{border-top:1px solid #345061;margin-top:32px;padding-top:18px;color:#a4bac6;font-size:14px}
+</style></head><body><nav><a href="https://hrr-lab.github.io/">← Hasan Rayhan Rabbe</a><a href="https://github.com/HRR-Lab/residential-load-lab">Source and tests ↗</a></nav>
+<h1>Six-storey load explorer</h1><p>Explore how cooling use and the number of flats affect electricity demand throughout a sample day.</p><section><form onsubmit="return false"><label>Flats per floor <output id="count"></output><input id="units" type="range" min="1" max="6" value="2"></label><label>Cooling scale <output id="pct"></output><input id="cool" type="range" min="0" max="100" step="5" value="80"></label><button type="button" id="reset">Reset</button></form>
+<svg viewBox="0 0 750 252" role="img" aria-label="Six-storey load explorer simulation" id="graph"></svg>
+<output id="result" aria-live="polite"></output></section><h2>Model assumptions</h2><p>Each bar represents one hour, scaled to the current peak. Each flat has 0.3 kW of lighting, 1.5 kW of cooling and 1.2 kW of other loads before hourly use factors. All inputs are illustrative. This tool is unsuitable for sizing equipment or wiring.</p>
+<footer>HRR Lab · Educational reconstruction · United International University coursework</footer>
+<script src="model.js"></script>
+<script>
+const $ = id=>document.getElementById(id);
+const graph=$('graph'), result=$('result');
+const rect=(x,y,w,h,color)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color+'" rx="5"/>';
+const text=(x,y,label)=>'<text x="'+x+'" y="'+y+'">'+label+'</text>';
+function draw(){
+  const u=Number($('units').value), c=Number($('cool').value);
+  $('count').textContent=u; $('pct').textContent=c+'%';
+  const m=simulate(u,c);
+  graph.innerHTML=m.hours.map(h=>{
+    const height=172*h.kw/m.peak.kw, x=12+h.hour*30;
+    return rect(x,204-height,23,height,h===m.peak?'#ffcd72':'#62efce')+
+      (h.hour%3===0?text(x,236,String(h.hour).padStart(2,'0')):'');
+  }).join('')+text(12,22,'Hourly demand (kW) · peak in gold');
+  result.textContent=m.peak.kw.toFixed(2)+' kW peak at '+m.peak.hour+':00 · '+m.kwh.toFixed(2)+' kWh/day';
+}
+function reset(){$('units').value=2;$('cool').value=80;draw()}
+document.querySelector('form').oninput=draw;
+$('reset').onclick=reset;
+reset();
+</script></body></html>
