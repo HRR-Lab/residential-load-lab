@@ -17,7 +17,7 @@ This educational simulation accompanies the six-storey residential drafting proj
 
 Hourly demand equals six times flats per floor times the adjusted per-flat load, plus the shared demand. Summing the 24 one-hour intervals yields daily energy. The earliest maximum is highlighted.
 
-With two flats per floor and 80% cooling, the sample peaks at 30.72 kW at 20:00 and totals 370.56 kWh. The chart rescales when the peak changes.
+With two flats per floor and 80% cooling, the sample peaks at 30.72 kW at 20:00 and totals 370.56 kWh. The chart scales to the connected load for the selected flat count. Load factor is daily energy divided by 24 times peak demand.
 
 Tests sweep 126 settings and compare hourly totals with independently aggregated category energy. This model omits phase allocation, power factor, protection, cable sizing and code compliance. Do not use it as a construction design.
 
@@ -34,3 +34,7 @@ Run `node test.cjs` from this directory with Node.js 18 or newer. A failed asser
 - `test.cjs` checks the model using Node’s built-in assertions.
 
 This is an AI-assisted educational reconstruction based on the published project description. The hosted copy embeds the same JavaScript so it can run as a single page.
+
+## Inspect the data
+
+Use **Download CSV** to export 24 hourly readings with a breakdown by load category. The browser generates the file locally.
