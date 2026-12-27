@@ -23,11 +23,14 @@ svg{display:block;max-width:100%;margin:24px 0 14px}
 .bottom{padding:22px 0;margin-top:30px;border-top:1px solid #273444;font-size:16px}
 footer{padding:0;margin:0;font-size:14px;color:#a7b9ca;border:0}
 @media(max-width:560px){body{font-size:16px}.top{font-size:14px}.tools{gap:6px}.tools a{font-size:14px}svg text{font-size:26px}form label{min-width:70px}#result{font-size:15px;padding:10px}.bottom{align-items:start;flex-direction:column}}
+
+details{margin-top:16px;color:#b6c7d9;font-size:15px}summary{cursor:pointer;padding:8px 0}
+textarea{margin-top:8px;border:1px solid #365069;display:block;width:100%;border-radius:8px;background:#08121d;color:#e8f1f9;font:14px/1.6 monospace;padding:12px;resize:vertical}
 </style></head><body>
 <header class="top"><a href="https://hrr-lab.github.io/#work">← HRR / Portfolio</a><a href="https://github.com/HRR-Lab/residential-load-lab">Source and tests ↗</a></header>
 <div class="eyebrow">Lab 04 / Power distribution</div><h1>Six-storey load explorer</h1><p>Explore how cooling use and the number of flats affect electricity demand throughout a sample day.</p><section><form onsubmit="return false"><label for="units">Flats per floor <output id="count"></output><input id="units" type="range" min="1" max="6" value="2"></label><label for="cool">Cooling scale <output id="pct"></output><input id="cool" type="range" min="0" max="100" step="5" value="80"></label><button type="button" id="reset">Reset</button></form>
 <svg viewBox="0 0 750 252" role="img" aria-label="Six-storey load explorer simulation" id="graph"></svg>
-<output id="result" aria-live="polite"></output><div class="tools"><a id="export" download="residential-load-lab.csv">Download CSV ↓</a></div></section><h2>Model assumptions</h2><p>Each bar represents one hour, scaled to the total connected load for the selected number of flats. Each flat has 0.3 kW of lighting, 1.5 kW of cooling and 1.2 kW of other loads before hourly use factors. All inputs are illustrative. This tool is unsuitable for sizing equipment or wiring.</p>
+<output id="result" aria-live="polite"></output><div class="tools"><a id="export" download="residential-load-lab.csv">Download CSV ↓</a></div><details><summary>View or copy CSV data</summary><textarea id="rawData" rows="6" aria-label="CSV results" readonly spellcheck="false"></textarea></details></section><h2>Model assumptions</h2><p>Each bar represents one hour, scaled to the total connected load for the selected number of flats. Each flat has 0.3 kW of lighting, 1.5 kW of cooling and 1.2 kW of other loads before hourly use factors. All inputs are illustrative. This tool is unsuitable for sizing equipment or wiring.</p>
 <nav class="bottom" aria-label="Browse simulations"><a href="https://hrr-lab.github.io/cmos-gate-lab.html">← CMOS gates</a><a href="https://hrr-lab.github.io/solar.html">Solar charging →</a></nav>
 <footer>Hasan Rayhan Rabbe · Educational simulation</footer>
 <script src="model.js"></script>
@@ -48,7 +51,16 @@ function draw(){
   result.textContent=m.peak.kw.toFixed(2)+' kW peak at '+m.peak.hour+':00 · '+m.kwh.toFixed(2)+' kWh/day · '+(100*m.kwh/(24*m.peak.kw)).toFixed(1)+'% load factor';
   const rows = [['flats_per_floor','cooling_percent','hour','lighting_kW','cooling_kW','appliances_kW','shared_kW','total_kW'],...m.hours.map(h=>[u,c,h.hour,...h.parts,h.common,h.kw])];
   const data = rows.map(row => row.join(',')).join('\r\n');
-  document.querySelector('#export').href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(data);
+  const raw = document.querySelector('#rawData');
+  raw.value = data;
+  raw.onfocus = () => raw.select();
+  const link = document.querySelector('#export');
+  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+    if (link.href && link.href.startsWith('blob:')) URL.revokeObjectURL(link.href);
+    link.href = URL.createObjectURL(new Blob([data], {type:'text/csv;charset=utf-8'}));
+  } else {
+    link.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(data);
+  }
 
 }
 function reset(){$('units').value=2;$('cool').value=80;draw()}
